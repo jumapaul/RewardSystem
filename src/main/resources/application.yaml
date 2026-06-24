@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: reward-system
+
+  datasource:
+    username: postgres
+    password: postgres
+    url: jdbc:postgresql://localhost:5432/rewards
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+
+  kafka:
+    consumer:
+      bootstrap-servers: localhost:9092
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.rewardsystem.dto.RewardEvent
+    producer:
+      bootstrap-servers: localhost:9092
+      acks: -1
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.security.web.FilterChainProxy: DEBUG
+
+server:
+  port: 8010
+
+# Actuator configurations
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: always
+    metrics:
+      access: read_only
+  info:
+    env:
+      enabled: true
+  health:
+    db:
+      enabled: false
+
+info:
+  app:
+    name: "Reward system"
+    description: "This application is used to give rewards based on purchases which can be redeemed"
+    version: "1.0"
+resilience4j:
+  ratelimiter:
+    instances:
+      rewardSystem:
+        register-health-indicator: false
+        limit-for-period: 1
+        limit-refresh-period: 10s
+        timeout-duration: 0s
